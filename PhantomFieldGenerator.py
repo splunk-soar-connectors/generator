@@ -19,7 +19,6 @@ import string
 from collections import defaultdict
 from copy import deepcopy
 
-
 # import time
 __version__ = "0.1c"
 

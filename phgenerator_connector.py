@@ -45,7 +45,9 @@ class GeneratorConnector(BaseConnector):
         base_directory = os.path.realpath(base_directory)
         candidate = os.path.realpath(os.path.join(base_directory, relative_path))
         if os.path.commonpath((base_directory, candidate)) != base_directory:
-            raise ValueError("Configured data file must remain inside the app-specific data directory")
+            raise ValueError(
+                "Configured data file must remain inside the app-specific data directory"
+            )
         return candidate
 
     def initialize(self):
@@ -60,17 +62,25 @@ class GeneratorConnector(BaseConnector):
             test_connectivity = True
 
         try:
-            r = requests.get(f"{self._get_phantom_base_url()}rest/container_options", verify=verify_server_cert, timeout=DEFAULT_TIMEOUT)
+            r = requests.get(
+                f"{self._get_phantom_base_url()}rest/container_options",
+                verify=verify_server_cert,
+                timeout=DEFAULT_TIMEOUT,
+            )
             resp_json = r.json()
         except Exception as e:
-            return self.set_status(phantom.APP_ERROR, f"Could not get severity and status options from platform: {e}")
+            return self.set_status(
+                phantom.APP_ERROR, f"Could not get severity and status options from platform: {e}"
+            )
 
         if r.status_code != 200:
             if test_connectivity:
                 self.save_progress("Test Connectivity Failed")
             return self.set_status(
                 phantom.APP_ERROR,
-                "Could not get severity and status options from platform: {}".format(resp_json.get("message", "Unknown Error")),
+                "Could not get severity and status options from platform: {}".format(
+                    resp_json.get("message", "Unknown Error")
+                ),
             )
 
         self._severities = [s["name"] for s in resp_json["severity"]]
@@ -81,7 +91,9 @@ class GeneratorConnector(BaseConnector):
                 self.save_progress("Test Connectivity Failed")
             return self.set_status(
                 phantom.APP_ERROR,
-                "Supplied severity, {}, not found in configured severities: {}".format(self._severity, ", ".join(self._severities)),
+                "Supplied severity, {}, not found in configured severities: {}".format(
+                    self._severity, ", ".join(self._severities)
+                ),
             )
 
         self._statuses = [s["name"] for s in resp_json["status"]]
@@ -95,7 +107,10 @@ class GeneratorConnector(BaseConnector):
             if test_connectivity:
                 self.save_progress("Test Connectivity Failed")
             return self.set_status(
-                phantom.APP_ERROR, "Supplied status, {}, not found in configured statuses: {}".format(self._status, ", ".join(self._statuses))
+                phantom.APP_ERROR,
+                "Supplied status, {}, not found in configured statuses: {}".format(
+                    self._status, ", ".join(self._statuses)
+                ),
             )
 
         return phantom.APP_SUCCESS
@@ -183,7 +198,9 @@ class GeneratorConnector(BaseConnector):
             if config.get("artifact_count_override", False):
                 self.save_progress(f"Forcing creation of {domax_artifacts} artifacts per event.")
             else:
-                self.save_progress(f"NOT forcing artifact count. Generating UP TO {domax_artifacts} artifacts per event.")
+                self.save_progress(
+                    f"NOT forcing artifact count. Generating UP TO {domax_artifacts} artifacts per event."
+                )
             self.save_progress(f"Randomizing owners: {randomize_event_owners}")
             self.save_progress(f"Generating {domax_containers} events.")
 
@@ -195,7 +212,9 @@ class GeneratorConnector(BaseConnector):
             phantom_home_path = "/opt/phantom"
 
         # make include data path if it doesnt exist
-        user_data_filepath = os.path.join(useinc_filepath, phantom_home_path, USER_INC_FILEPATH + self.get_app_id())
+        user_data_filepath = os.path.join(
+            useinc_filepath, phantom_home_path, USER_INC_FILEPATH + self.get_app_id()
+        )
         if not os.path.exists(user_data_filepath):
             os.makedirs(user_data_filepath, 0o775)
 
@@ -205,13 +224,17 @@ class GeneratorConnector(BaseConnector):
         elif "inc/empty.txt" in config.get("source_data_file", FILE_ARTIFACT_DUMP):
             artifact_datafile = useinc_filepath + FILE_ARTIFACT_EMPTY
         else:
-            artifact_datafile = self._resolve_contained_path(user_data_filepath, config.get("source_data_file", FILE_ARTIFACT_DUMP))
+            artifact_datafile = self._resolve_contained_path(
+                user_data_filepath, config.get("source_data_file", FILE_ARTIFACT_DUMP)
+            )
 
         # set name file to builtin by const file or by user string to apps/data/generator dir
         if config.get("source_name_file", FILE_INCIDENT_NAMES) == FILE_INCIDENT_NAMES:
             incident_datafile = useinc_filepath + FILE_INCIDENT_NAMES
         else:
-            incident_datafile = self._resolve_contained_path(user_data_filepath, config.get("source_name_file", FILE_INCIDENT_NAMES))
+            incident_datafile = self._resolve_contained_path(
+                user_data_filepath, config.get("source_name_file", FILE_INCIDENT_NAMES)
+            )
 
         return self._on_poll_generate_artifacts(
             config,
@@ -245,7 +268,9 @@ class GeneratorConnector(BaseConnector):
             sample_dictlist = self._load_file_dicts(artifact_datafile)
             self.artifactnames_filein = self._load_file_json(useinc_filepath + FILE_ARTIFACT_NAMES)
         except Exception as e:
-            return self.set_status(phantom.APP_ERROR, EXCEPTION_LOAD_EVENT_DATA.format(artifact_datafile, e))
+            return self.set_status(
+                phantom.APP_ERROR, EXCEPTION_LOAD_EVENT_DATA.format(artifact_datafile, e)
+            )
 
         pfg = PhantomFieldGenerator()
 
@@ -270,7 +295,11 @@ class GeneratorConnector(BaseConnector):
         # |    | PhantomFieldGenerator.Create Dataargs | add | container | close_time | ${close_time_args}
         # |    | PhantomFieldGenerator.Create Dataargs | add | container | due_time | ${due_time_args}
         # |    | PhantomFieldGenerator.Create Dataargs | add | container | end_time | ${end_time_args}
-        due_time_args = {"delta_min": DUE_SLA_DELTA_MIN, "delta_max": DUE_SLA_DELTA_MAX, "delta_unit": DUE_SLA_DELTA_UNITS}
+        due_time_args = {
+            "delta_min": DUE_SLA_DELTA_MIN,
+            "delta_max": DUE_SLA_DELTA_MAX,
+            "delta_unit": DUE_SLA_DELTA_UNITS,
+        }
         pfg.create_dataargs("add", "container", "due_time", due_time_args)
         # end SLA section
         #
@@ -278,21 +307,41 @@ class GeneratorConnector(BaseConnector):
         pfg.field_override("modify", "container", "asset_id", assetid)
         pfg.field_override("delete", "container", "close_time")
         pfg.field_override("delete", "container", "owner_id")
-        pfg.field_override("modify", "artifact", "label", config.get("artifact_label", GEN_ARTIFACT_LABEL))
-        pfg.field_override("modify", "container", "name", config.get("container_prefix", GEN_CONTAINER_PREFIX))
-        pfg.field_override("modify", "artifact", "name", config.get("artifact_prefix", GEN_ARTIFACT_PREFIX))
+        pfg.field_override(
+            "modify", "artifact", "label", config.get("artifact_label", GEN_ARTIFACT_LABEL)
+        )
+        pfg.field_override(
+            "modify", "container", "name", config.get("container_prefix", GEN_CONTAINER_PREFIX)
+        )
+        pfg.field_override(
+            "modify", "artifact", "name", config.get("artifact_prefix", GEN_ARTIFACT_PREFIX)
+        )
         pfg.field_override("modify", "artifact", "type", "event")
-        pfg.field_override("modify", "container", "description", config.get("container_prefix", GEN_CONTAINER_PREFIX))
+        pfg.field_override(
+            "modify",
+            "container",
+            "description",
+            config.get("container_prefix", GEN_CONTAINER_PREFIX),
+        )
 
         if config.get("event_sensitivity", "Random") != "Random":
-            pfg.field_override("modify", "container", "sensitivity", config.get("event_sensitivity", "Random").lower())
+            pfg.field_override(
+                "modify",
+                "container",
+                "sensitivity",
+                config.get("event_sensitivity", "Random").lower(),
+            )
 
         # pfg.field_override('delete', 'artifact', 'run_automation', False) # PS-8501 don't put run automation flag in when using save_container.
         # allow tags to be added (maybe just one, unsure ;)
         if config.get("container_tag", GEN_CONTAINER_TAG) != "":
-            pfg.field_override("modify", "container", "tags", config.get("container_tag", GEN_CONTAINER_TAG))
+            pfg.field_override(
+                "modify", "container", "tags", config.get("container_tag", GEN_CONTAINER_TAG)
+            )
         if config.get("artifact_tag", GEN_ARTIFACT_TAG) != "":
-            pfg.field_override("modify", "artifact", "tags", config.get("artifact_tag", GEN_ARTIFACT_TAG))
+            pfg.field_override(
+                "modify", "artifact", "tags", config.get("artifact_tag", GEN_ARTIFACT_TAG)
+            )
         generated_data = pfg.create_many("sequential", domax_containers, container="random")
         container_count = 0
         # artifact_count = 0
@@ -334,21 +383,31 @@ class GeneratorConnector(BaseConnector):
                         container_item["name"] = found_event_name.strip()
                         # if the container name found is empty after stripping then provide at least the prefix.
                         if container_item["name"] == "":
-                            container_item["name"] = config.get("container_prefix", GEN_CONTAINER_PREFIX)
+                            container_item["name"] = config.get(
+                                "container_prefix", GEN_CONTAINER_PREFIX
+                            )
                         added_event_name = True
                         artifact_item["name"] = (
-                            config.get("artifact_prefix", GEN_ARTIFACT_PREFIX) + " " + self._get_artifact_name(artifact_item)
+                            config.get("artifact_prefix", GEN_ARTIFACT_PREFIX)
+                            + " "
+                            + self._get_artifact_name(artifact_item)
                         ).strip()
                         ready_artifacts.append(artifact_item)
-                        del ready_artifacts[-1]["cef"]["phantom_eventName"]  # remove the event name so it doesnt get added as cef data.
+                        del ready_artifacts[-1]["cef"][
+                            "phantom_eventName"
+                        ]  # remove the event name so it doesnt get added as cef data.
                     else:  # if its an event name, and we've already found one, we don't want to add this one.
                         if config.get("artifact_count_override", False):
                             ready_artifacts.append(artifact_item)
-                            del ready_artifacts[-1]["cef"]["phantom_eventName"]  # remove the event name so it doesnt get added as cef data.
+                            del ready_artifacts[-1]["cef"][
+                                "phantom_eventName"
+                            ]  # remove the event name so it doesnt get added as cef data.
                         pass
                 else:  # if its not an event name, we can add it.
                     artifact_item["name"] = (
-                        config.get("artifact_prefix", GEN_ARTIFACT_PREFIX) + " " + self._get_artifact_name(artifact_item)
+                        config.get("artifact_prefix", GEN_ARTIFACT_PREFIX)
+                        + " "
+                        + self._get_artifact_name(artifact_item)
                     ).strip()
                     ready_artifacts.append(artifact_item)
                 artifact_item["severity"] = severity

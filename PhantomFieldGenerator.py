@@ -83,7 +83,9 @@ class PhantomFieldGenerator:
 
     # load_restmodel loads a rest model into a dictionary using label as key
     # so we can store multiple rest models
-    def load_restmodel(self, label, restmodel_json):  # label would be, for example, container, or asset
+    def load_restmodel(
+        self, label, restmodel_json
+    ):  # label would be, for example, container, or asset
         self.restmodel[label] = json.loads(restmodel_json)
         # return self.restmodel
 
@@ -96,7 +98,9 @@ class PhantomFieldGenerator:
     # allows override of a particular rest field, to prevent it from being overwritten by random values
     # action can be modify or delete; delete allows the field to be removed completely from the dict data/eventual json data
     # modify can be used to either modify an existing field or add a new one
-    def field_override(self, action, label, field, fieldvalue=None):  # label would be, for example, container, or asset
+    def field_override(
+        self, action, label, field, fieldvalue=None
+    ):  # label would be, for example, container, or asset
         if action == "modify":
             self.restmodel_fieldoverride[label].append(field)
             self.restmodel[label][field] = fieldvalue
@@ -105,7 +109,9 @@ class PhantomFieldGenerator:
             del self.restmodel[label][field]
 
     # allows removel of override of a particular rest field, to prevent it from being overwritten by random values
-    def remove_field_override(self, label, field):  # label would be, for example, container, or asset
+    def remove_field_override(
+        self, label, field
+    ):  # label would be, for example, container, or asset
         try:
             self.restmodel_fieldoverride[label].remove(field)
             return True
@@ -114,7 +120,9 @@ class PhantomFieldGenerator:
 
     # allows creation of arguments that are used later in generating the fields randomly
     # helps control things like timestamp values, but still allow randomness
-    def create_dataargs(self, action, label, field, fieldvalue=None):  # label would be, for example, container, or asset
+    def create_dataargs(
+        self, action, label, field, fieldvalue=None
+    ):  # label would be, for example, container, or asset
         # LogOutput('debug', create_dataargs='action: {} label: {} field: {} fieldval: {}'.format(action, label, field, fieldvalue))
         if action == "add":
             self.create_data_args[label][field] = fieldvalue
@@ -164,7 +172,9 @@ class PhantomFieldGenerator:
     def generate_rnd_json_custom(self, size=13):
         char_set = string.ascii_letters + string.digits
         sample_dict = {}
-        sample_dict[("".join(random.sample(char_set * size, size)))] = "".join(random.sample(char_set * size, size))
+        sample_dict[("".join(random.sample(char_set * size, size)))] = "".join(
+            random.sample(char_set * size, size)
+        )
         return sample_dict
 
     def generate_rnd_json_custom_fixedname(self, size=13):
@@ -180,7 +190,9 @@ class PhantomFieldGenerator:
     def generate_rnd_json_cef(self, size=13):
         char_set = string.ascii_letters + string.digits
         sample_dict = {}
-        sample_dict[("".join(random.sample(char_set * size, size)))] = "".join(random.sample(char_set * size, size))
+        sample_dict[("".join(random.sample(char_set * size, size)))] = "".join(
+            random.sample(char_set * size, size)
+        )
         return sample_dict
 
     # FIXME: Finish this ---- to handle > 255 IPs
@@ -190,7 +202,15 @@ class PhantomFieldGenerator:
         if int(quantity) <= 255:
             for x in range(0, int(quantity)):
                 ip_list[3] = x
-                newip_list.append(str(ip_list[0]) + "." + str(ip_list[1]) + "." + str(ip_list[2]) + "." + str(ip_list[3]))
+                newip_list.append(
+                    str(ip_list[0])
+                    + "."
+                    + str(ip_list[1])
+                    + "."
+                    + str(ip_list[2])
+                    + "."
+                    + str(ip_list[3])
+                )
         else:
             pass
             # LogOutput('error', generatesequential_ipaddr='Unhandled exception, can only generate up to 255 for now')
@@ -203,13 +223,17 @@ class PhantomFieldGenerator:
     # |    | &{cef_json_create} | Create Dictionary | cef_sample_dict=${cef_sample_json} | value_override_dictlist=${isight_sample_dictlist} |
     # |    | PhantomFieldGenerator.Create Dataargs | add | artifact | cef | ${cef_json_create}
     # ===============================================================================
-    def generate_rnd_sample_json_cef(self, cef_sample_dict="", value_override_dictlist="", min_ceffields="", max_ceffields=""):
+    def generate_rnd_sample_json_cef(
+        self, cef_sample_dict="", value_override_dictlist="", min_ceffields="", max_ceffields=""
+    ):
         if cef_sample_dict == "" or value_override_dictlist == "":
             pass
             # LogOutput('debug', gen_rnd_sample_json_cef='You failed to provide create dataargs for this field to work')
         else:
             sample_dict = deepcopy(cef_sample_dict)
-            for _ in range(random.randint(int(min_ceffields), int(max_ceffields))):  # pick between 2 and 8 keys to add and override
+            for _ in range(
+                random.randint(int(min_ceffields), int(max_ceffields))
+            ):  # pick between 2 and 8 keys to add and override
                 pickakey = random.randint(0, (len(value_override_dictlist) - 1))
                 # LogOutput('debug', gen_rnd_sample_json_cef2='pkey: {} - vodl: {}'.format(pickakey, value_override_dictlist[pickakey]))
                 # pick one of the items in the list, it's a dict, so then use the key/values inside to overwrite
@@ -236,17 +260,23 @@ class PhantomFieldGenerator:
         )
 
     def generate_rnd_string_sensitivity(self):
-        rndchoice = random.randint(0, (len(self.fieldtypes["fieldtypes"]["string_sensitivity"]["values"]) - 1))
+        rndchoice = random.randint(
+            0, (len(self.fieldtypes["fieldtypes"]["string_sensitivity"]["values"]) - 1)
+        )
         # #LogOutput('info', message=self.fieldtypes['fieldtypes']['sensitivity']['values'])
         return self.fieldtypes["fieldtypes"]["string_sensitivity"]["values"][rndchoice]
 
     def generate_rnd_string_severity(self):
-        rndchoice = random.randint(0, (len(self.fieldtypes["fieldtypes"]["string_severity"]["values"]) - 1))
+        rndchoice = random.randint(
+            0, (len(self.fieldtypes["fieldtypes"]["string_severity"]["values"]) - 1)
+        )
         # #LogOutput('info', message=self.fieldtypes['fieldtypes']['string_severity']['values'])
         return self.fieldtypes["fieldtypes"]["string_severity"]["values"][rndchoice]
 
     def generate_rnd_status(self):
-        rndchoice = random.randint(0, (len(self.fieldtypes["fieldtypes"]["string_status"]["values"]) - 1))
+        rndchoice = random.randint(
+            0, (len(self.fieldtypes["fieldtypes"]["string_status"]["values"]) - 1)
+        )
         # #LogOutput('info', message=self.fieldtypes['fieldtypes']['status']['values'])
         return self.fieldtypes["fieldtypes"]["string_status"]["values"][rndchoice]
 
@@ -310,7 +340,9 @@ class PhantomFieldGenerator:
                 if locale == "cef":
                     if datatype == "ipaddr":
                         quantity = len(self.generated_model[label])
-                        newip_list = self.generate_sequential_ip_addr(quantity, seed)  # seed should be ip address
+                        newip_list = self.generate_sequential_ip_addr(
+                            quantity, seed
+                        )  # seed should be ip address
                         for x in range(0, len(self.generated_model[label])):
                             self.generated_model[label][x]["cef"][field] = newip_list[x]
             if method == "delete":
@@ -326,7 +358,9 @@ class PhantomFieldGenerator:
         # LogOutput('debug', create_data1='Creating \'{}\' json data, using method: \'{}\''.format(label, method))
         gendict = {}
         for key, value in list(self.restmodel[label].items()):
-            if key not in self.restmodel_fieldoverride[label]:  # manual override random generation of this particular field
+            if (
+                key not in self.restmodel_fieldoverride[label]
+            ):  # manual override random generation of this particular field
                 # LogOutput('debug', create_data2='Key {} - Value {}'.format(key,value))
                 if method == "random":
                     options = {
@@ -353,7 +387,9 @@ class PhantomFieldGenerator:
                         else:
                             gendict[key] = options[value](**self.create_data_args[label][key])
             else:
-                gendict[key] = self.restmodel[label][key]  # add whatever value already existed in this field
+                gendict[key] = self.restmodel[label][
+                    key
+                ]  # add whatever value already existed in this field
             # LogOutput('debug', gendict='gendict:{}'.format(gendict[key]))
         return gendict
 

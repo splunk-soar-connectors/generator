@@ -336,18 +336,16 @@ class PhantomFieldGenerator:
     def modify_model(self, label, method, datatype, locale, field, seed):
         if label == "artifact":
             if method == "sequential":
-                if locale == "cef":
-                    if datatype == "ipaddr":
-                        quantity = len(self.generated_model[label])
-                        newip_list = self.generate_sequential_ip_addr(
-                            quantity, seed
-                        )  # seed should be ip address
-                        for x in range(0, len(self.generated_model[label])):
-                            self.generated_model[label][x]["cef"][field] = newip_list[x]
-            if method == "delete":
-                if locale == "cef":
+                if locale == "cef" and datatype == "ipaddr":
+                    quantity = len(self.generated_model[label])
+                    newip_list = self.generate_sequential_ip_addr(
+                        quantity, seed
+                    )  # seed should be ip address
                     for x in range(0, len(self.generated_model[label])):
-                        del self.generated_model[label][x]["cef"][field]
+                        self.generated_model[label][x]["cef"][field] = newip_list[x]
+            if method == "delete" and locale == "cef":
+                for x in range(0, len(self.generated_model[label])):
+                    del self.generated_model[label][x]["cef"][field]
         return self.generated_model
 
     # FIXME: this is only geared towards creating the first level json data (ie, first level dictionary) at this time

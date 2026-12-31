@@ -1,7 +1,7 @@
 # Generator
 
 Publisher: Splunk <br>
-Connector Version: 4.0.713 <br>
+Connector Version: 4.0.714 <br>
 Product Vendor: Generic <br>
 Product Name: Generator <br>
 Minimum Product Version: 7.0.0

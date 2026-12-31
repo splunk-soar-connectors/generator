@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 4.0.713 <br>
 Product Vendor: Generic <br>
 Product Name: Generator <br>
-Minimum Product Version: 6.2.1
+Minimum Product Version: 7.0.0
 
 This app generates ingested sample data
 

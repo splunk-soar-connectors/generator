@@ -187,7 +187,7 @@ class GeneratorConnector(BaseConnector):
             start_owner_id = int(event_owner_range.strip().split("-")[0])
             end_owner_id = int(event_owner_range.strip().split("-")[1])
             randomize_event_owners = True
-        except:
+        except BaseException:
             start_owner_id = 0
             end_owner_id = 0
         if start_owner_id == 0 or end_owner_id == 0:

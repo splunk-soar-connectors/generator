@@ -48,7 +48,7 @@ def load_file_json(complete_filepath):
             return_dict = json.load(data_file)
             # LogOutput('debug', message='success loading file {}'.format(complete_filepath))
             return return_dict
-    except:
+    except BaseException:
         # LogOutput('error', message='error loading file {}, {}'.format(complete_filepath, sys.exc_info()))
         return False
 
@@ -59,7 +59,7 @@ def write_file_json(complete_filepath, output_dict):
             json.dump(output_dict, data_file)
             # LogOutput('debug', message='success writing file {}'.format(complete_filepath))
             return True
-    except:
+    except BaseException:
         # LogOutput('error', message='error writing file {}, {}'.format(complete_filepath, sys.exc_info()))
         return False
 
@@ -114,7 +114,7 @@ class PhantomFieldGenerator:
         try:
             self.restmodel_fieldoverride[label].remove(field)
             return True
-        except:
+        except BaseException:
             return False
 
     # allows creation of arguments that are used later in generating the fields randomly

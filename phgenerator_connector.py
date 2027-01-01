@@ -1,4 +1,4 @@
-# File: phgenerator_connector.py
+# This source file is phgenerator_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -166,7 +166,6 @@ class GeneratorConnector(BaseConnector):
         # Get the maximum number of emails that we can pull
         config = self.get_config()
 
-        # import pdb;pdb.set_trace()
         # default the max emails to the normal on_poll max emails
         if self.is_poll_now():
             domax_containers = param.get("container_count")
@@ -338,7 +337,7 @@ class GeneratorConnector(BaseConnector):
                 config.get("event_sensitivity", "Random").lower(),
             )
 
-        # pfg.field_override('delete', 'artifact', 'run_automation', False) # PS-8501 don't put run automation flag in when using save_container.
+        # Omit the run_automation field when calling save_container (PS-8501).
         # allow tags to be added (maybe just one, unsure ;)
         if config.get("container_tag", consts.GEN_CONTAINER_TAG) != "":
             pfg.field_override(
@@ -349,7 +348,6 @@ class GeneratorConnector(BaseConnector):
                 "modify", "artifact", "tags", config.get("artifact_tag", consts.GEN_ARTIFACT_TAG)
             )
         generated_data = pfg.create_many("sequential", domax_containers, container="random")
-        # artifact_count = 0
         #
         # get list of event names to be randomly picked while adding to containers that are posted
         event_names = self._get_random_names(incident_datafile)
@@ -358,7 +356,6 @@ class GeneratorConnector(BaseConnector):
             container_item["name"] = container_item["name"] + " " + str(random.choice(event_names))
             # prev cid location
             # if self.is_poll_now():
-            #     self.send_progress("Generating artifacts for event.")
             # generate new artifacts for this container
 
             if self._severity != "random":
@@ -423,9 +420,6 @@ class GeneratorConnector(BaseConnector):
             if randomize_event_owners:
                 container_item["owner_id"] = random.randint(start_owner_id, end_owner_id)
 
-            # For debugging only
-            # with open('/tmp/container.txt', 'w') as outfile:
-            #    json.dump(container_item, outfile)
             cstatus, cmsg, cid = self.save_container(container_item)
             if self.is_poll_now():
                 if cid is None:
@@ -482,17 +476,7 @@ if __name__ == "__main__":
             print(connector._handle_action(json.dumps(in_json), None))
         else:
             with open(sys.argv[2]) as ie:
-                # connector.set_input_json(in_json)
                 connector._load_input_json()
-                # result = connector._handle_action(json.dumps(in_json), None)
-                # connector.set_config({
-                #         IMAP_JSON_EXTRACT_DOMAINS: True,
-                #         IMAP_JSON_EXTRACT_ATTACHMENTS: True,
-                #         IMAP_JSON_EXTRACT_URLS: True,
-                #         IMAP_JSON_EXTRACT_IPS: True,
-                #         IMAP_JSON_EXTRACT_DOMAINS: True,
-                #         IMAP_JSON_EXTRACT_HASHES: True})
-                # connector.set_asset_id("1")
                 connector._load_app_json()
                 connector._init_ingestion_dicts()
                 print("Configuration loaded successfully")

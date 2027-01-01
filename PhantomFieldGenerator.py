@@ -1,4 +1,4 @@
-# File: PhantomFieldGenerator.py
+# This source file is PhantomFieldGenerator.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -19,37 +19,15 @@ import string
 from collections import defaultdict
 from copy import deepcopy
 
-# import time
 __version__ = "0.1c"
-
-# debug_level = "debug"
-# debug_level = "none"
-
-# allows a variety of debug levels to be displayed
-# info will display error and info level
-# def LogOutput(Level, **kwargs):
-#    if (debug_level == "debug" and Level == "debug"):
-#        for key, value in kwargs.iteritems():
-#            #print "%s == %s" %(key,value)
-#            #logger.debug('{} == {}'.format(key, value))
-#    elif ((debug_level == "debug" or debug_level == "info") and (Level == "info")):
-#        for key, value in kwargs.iteritems():
-#            #print "%s == %s" %(key,value)
-#            #logger.info('{} == {}'.format(key, value))
-#    elif (Level == "error"):
-#        for key, value in kwargs.iteritems():
-#            #print "%s == %s" %(key,value)
-#            #logger.error('{} == {}'.format(key, value))
 
 
 def load_file_json(complete_filepath):
     try:
         with open(complete_filepath) as data_file:
             return_dict = json.load(data_file)
-            # LogOutput('debug', message='success loading file {}'.format(complete_filepath))
             return return_dict
     except BaseException:
-        # LogOutput('error', message='error loading file {}, {}'.format(complete_filepath, sys.exc_info()))
         return False
 
 
@@ -57,10 +35,8 @@ def write_file_json(complete_filepath, output_dict):
     try:
         with open(complete_filepath, "w") as data_file:
             json.dump(output_dict, data_file)
-            # LogOutput('debug', message='success writing file {}'.format(complete_filepath))
             return True
     except BaseException:
-        # LogOutput('error', message='error writing file {}, {}'.format(complete_filepath, sys.exc_info()))
         return False
 
 
@@ -78,7 +54,6 @@ class PhantomFieldGenerator:
 
     def load_fieldtypes(self, fieldtype_json):
         self.fieldtypes = json.loads(fieldtype_json)
-        # return self.fieldtypes
 
     # load_restmodel loads a rest model into a dictionary using label as key
     # so we can store multiple rest models
@@ -86,13 +61,11 @@ class PhantomFieldGenerator:
         self, label, restmodel_json
     ):  # label would be, for example, container, or asset
         self.restmodel[label] = json.loads(restmodel_json)
-        # return self.restmodel
 
     # delete_restmodel allows deletion of a particular rest model from the dictionary
     def delete_restmodel(self, label):  # label would be, for example, container, or asset
         del self.restmodel[label]
         del self.restmodel_fieldoverride[label]
-        # return self.restmodel
 
     # allows override of a particular rest field, to prevent it from being overwritten by random values
     # action can be modify or delete; delete allows the field to be removed completely from the dict data/eventual json data
@@ -122,7 +95,6 @@ class PhantomFieldGenerator:
     def create_dataargs(
         self, action, label, field, fieldvalue=None
     ):  # label would be, for example, container, or asset
-        # LogOutput('debug', create_dataargs='action: {} label: {} field: {} fieldval: {}'.format(action, label, field, fieldvalue))
         if action == "add":
             self.create_data_args[label][field] = fieldvalue
         elif action == "delete":
@@ -146,7 +118,6 @@ class PhantomFieldGenerator:
     # |    | PhantomFieldGenerator.Create Dataargs | add | container | end_time | ${end_time_args}
     # ===============================================================================
     def generate_rnd_timestamp_iso8601tz(self, delta_min=0, delta_max=0, delta_unit="hours"):
-        # LogOutput('debug', generate_8601tz='dmin: {} dmax: {} dunit: {}'.format(delta_min, delta_max, delta_unit))
         if delta_min == 0 and delta_max == 0:
             d = datetime.datetime.utcnow()
         else:
@@ -161,7 +132,6 @@ class PhantomFieldGenerator:
                 d = datetime.datetime.utcnow() + datetime.timedelta(microseconds=timeset)
             else:
                 d = datetime.datetime.utcnow() + datetime.timedelta(days=timeset)
-        # LogOutput('debug', generate_8601tz_d='d:{}'.format(d))
         return d.isoformat("T") + "Z"
 
     def generate_rnd_timestamp_iso8601(self):
@@ -212,7 +182,6 @@ class PhantomFieldGenerator:
                 )
         else:
             pass
-            # LogOutput('error', generatesequential_ipaddr='Unhandled exception, can only generate up to 255 for now')
         return newip_list
 
     # loads the sample json dict and then uses dict_override to override the fields
@@ -227,14 +196,12 @@ class PhantomFieldGenerator:
     ):
         if cef_sample_dict == "" or value_override_dictlist == "":
             pass
-            # LogOutput('debug', gen_rnd_sample_json_cef='You failed to provide create dataargs for this field to work')
         else:
             sample_dict = deepcopy(cef_sample_dict)
             for _ in range(
                 random.randint(int(min_ceffields), int(max_ceffields))
             ):  # pick between 2 and 8 keys to add and override
                 pickakey = random.randint(0, (len(value_override_dictlist) - 1))
-                # LogOutput('debug', gen_rnd_sample_json_cef2='pkey: {} - vodl: {}'.format(pickakey, value_override_dictlist[pickakey]))
                 # pick one of the items in the list, it's a dict, so then use the key/values inside to overwrite
                 for key, value in list(value_override_dictlist[pickakey].items()):
                     sample_dict[key] = value
@@ -262,21 +229,18 @@ class PhantomFieldGenerator:
         rndchoice = random.randint(
             0, (len(self.fieldtypes["fieldtypes"]["string_sensitivity"]["values"]) - 1)
         )
-        # #LogOutput('info', message=self.fieldtypes['fieldtypes']['sensitivity']['values'])
         return self.fieldtypes["fieldtypes"]["string_sensitivity"]["values"][rndchoice]
 
     def generate_rnd_string_severity(self):
         rndchoice = random.randint(
             0, (len(self.fieldtypes["fieldtypes"]["string_severity"]["values"]) - 1)
         )
-        # #LogOutput('info', message=self.fieldtypes['fieldtypes']['string_severity']['values'])
         return self.fieldtypes["fieldtypes"]["string_severity"]["values"][rndchoice]
 
     def generate_rnd_status(self):
         rndchoice = random.randint(
             0, (len(self.fieldtypes["fieldtypes"]["string_status"]["values"]) - 1)
         )
-        # #LogOutput('info', message=self.fieldtypes['fieldtypes']['status']['values'])
         return self.fieldtypes["fieldtypes"]["string_status"]["values"][rndchoice]
 
     # ===============================================================================
@@ -352,13 +316,11 @@ class PhantomFieldGenerator:
     # will have to figure out how to deal with multi-level json data in the future
     # FIXMEFIXED?: The submodules below can handle creating the second layer of json, for examples see json_rnd_sample_cef
     def create_data(self, label, method):
-        # LogOutput('debug', create_data1='Creating \'{}\' json data, using method: \'{}\''.format(label, method))
         gendict = {}
         for key, value in list(self.restmodel[label].items()):
             if (
                 key not in self.restmodel_fieldoverride[label]
             ):  # manual override random generation of this particular field
-                # LogOutput('debug', create_data2='Key {} - Value {}'.format(key,value))
                 if method == "random":
                     options = {
                         "int": self.generate_rnd_int,
@@ -387,10 +349,8 @@ class PhantomFieldGenerator:
                 gendict[key] = self.restmodel[label][
                     key
                 ]  # add whatever value already existed in this field
-            # LogOutput('debug', gendict='gendict:{}'.format(gendict[key]))
         return gendict
 
 
 if __name__ == "__main__":
-    # LogOutput("info", message="Sample output from #logger")
     pass

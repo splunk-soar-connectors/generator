@@ -349,7 +349,6 @@ class GeneratorConnector(BaseConnector):
                 "modify", "artifact", "tags", config.get("artifact_tag", consts.GEN_ARTIFACT_TAG)
             )
         generated_data = pfg.create_many("sequential", domax_containers, container="random")
-        container_count = 0
         # artifact_count = 0
         #
         # get list of event names to be randomly picked while adding to containers that are posted
@@ -428,7 +427,6 @@ class GeneratorConnector(BaseConnector):
             # with open('/tmp/container.txt', 'w') as outfile:
             #    json.dump(container_item, outfile)
             cstatus, cmsg, cid = self.save_container(container_item)
-            container_count += 1
             if self.is_poll_now():
                 if cid is None:
                     self.save_progress(f"Failed to generate container. {cmsg}")
